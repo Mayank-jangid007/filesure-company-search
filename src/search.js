@@ -94,7 +94,19 @@ export function searchCompanies(companies, query, filters = {}) {
     (!filters.state || c.state === filters.state) &&
     (!filters.status || c.status === filters.status))
 
-  if (!q) return { results: [], total: pool.length, state: 'empty' }
+  if (!q) {
+    // Filters alone should still work: browsing by state/status with no
+    // typed query lists that slice of the index instead of doing nothing.
+    if (filters.state || filters.status) {
+      const sorted = [...pool].sort((a, b) => a.name.localeCompare(b.name))
+      return {
+        results: sorted.slice(0, 30).map((company) => ({ company, score: 0, matchedOn: 'your filters' })),
+        total: pool.length,
+        state: pool.length ? 'results' : 'none',
+      }
+    }
+    return { results: [], total: pool.length, state: 'empty' }
+  }
 
   const idQuery = normaliseId(q)
   const looksLikeId = idQuery.length >= 6 && /\d/.test(idQuery) && !/\s/.test(q)

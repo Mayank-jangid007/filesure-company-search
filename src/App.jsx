@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import companies from './companies.json'
 import { searchCompanies, suggestions } from './search.js'
 
@@ -19,7 +19,9 @@ function StatusPill({ status }) {
 function Highlight({ text, query }) {
   const words = query.toLowerCase().split(/\s+/).filter((w) => w.length >= 3)
   if (!words.length) return text
-  const parts = text.split(new RegExp(`(${words.join('|')})`, 'ig'))
+  // Escape regex symbols so wrong input like "(" or "a+b" can never crash.
+  const safe = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const parts = text.split(new RegExp(`(${safe.join('|')})`, 'ig'))
   return parts.map((p, i) =>
     words.includes(p.toLowerCase()) ? <mark key={i}>{p}</mark> : p)
 }
@@ -39,6 +41,14 @@ export default function App() {
     [searchState, query])
 
   const clearAll = () => { setQuery(''); setState(''); setStatus(''); inputRef.current?.focus() }
+
+  // Escape closes the record summary, like a normal dialog.
+  useEffect(() => {
+    if (!selected) return
+    const onKey = (e) => { if (e.key === 'Escape') setSelected(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selected])
 
   return (
     <div className="page">
@@ -144,8 +154,8 @@ export default function App() {
                 {total > results.length && ` — showing the best ${results.length}`}
               </p>
               <div className="grid">
-                {results.map(({ company, matchedOn }) => (
-                  <article key={company.id} className="card">
+                {results.map(({ company, matchedOn }, i) => (
+                  <article key={company.id} className="card" style={{ '--i': Math.min(i, 12) }}>
                     <div className="card-head">
                       <h3><Highlight text={company.name} query={query} /></h3>
                       <StatusPill status={company.status} />
