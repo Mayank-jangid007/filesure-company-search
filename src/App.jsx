@@ -44,7 +44,15 @@ export default function App() {
     <div className="page">
       <header className="topbar">
         <a className="brand" href="#" aria-label="FileSure home">
-          <span className="logo">FileSure</span>
+          {/* Simple geometric mark in FileSure's purple family: three
+              folded facets, like pages of an official file. */}
+          <svg className="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z" fill="#6d28d9" />
+            <path d="M16 2v28L3 22.5v-13Z" fill="#8b5cf6" />
+            <path d="M16 16 29 9.5 16 2 3 9.5Z" fill="#a78bfa" />
+            <path d="M11 21.5h10M11 17h7" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+          <span className="logo">File<span>Sure</span></span>
         </a>
         <nav aria-label="Primary">
           <a href="#search">Company search</a>
