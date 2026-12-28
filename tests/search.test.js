@@ -35,3 +35,18 @@ test('empty and very long input do not crash', () => {
   assert.ok(searchCompanies(companies, 'x'.repeat(5000)).state)
 })
 test('no match state', () => assert.equal(searchCompanies(companies, 'zzqqxxyy').state, 'none'))
+test('filters alone browse without a query', () => {
+  const r = searchCompanies(companies, '', { status: 'Active' })
+  assert.equal(r.state, 'results')
+  assert.ok(r.total > 0 && r.results.every((x) => x.company.status === 'Active'))
+  const both = searchCompanies(companies, '', { state: 'Maharashtra', status: 'Active' })
+  assert.ok(both.results.every((x) => x.company.state === 'Maharashtra' && x.company.status === 'Active'))
+})
+test('wrong/symbol input does not crash', () => {
+  for (const q of ['!!!@@@', '(', 'a+b', '   ', '123']) {
+    assert.ok(['empty', 'none', 'results'].includes(searchCompanies(companies, q).state))
+  }
+})
+test('company number partial and lowercase', () => {
+  assert.equal(top('u91543wb1991'), 'Quillon Agro India Private Limited')
+})
