@@ -21,9 +21,19 @@ body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
-  background: var(--bg);
+  /* Soft purple gradient wash over the whole page, like filesure.in:
+     lavender at the top melting into white, with a faint violet glow
+     in the corners. Kept very light so text stays easy to read. */
+  background:
+    radial-gradient(900px 520px at 85% -120px, rgba(167, 139, 250, 0.28), transparent 65%),
+    radial-gradient(820px 480px at 8% -80px, rgba(196, 181, 253, 0.34), transparent 65%),
+    linear-gradient(180deg, #f3efff 0%, #faf8ff 340px, #ffffff 720px);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Full-bleed hero backdrop must never cause sideways scrolling. */
+.page { overflow-x: clip; }
 
 a { color: var(--brand); text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -34,7 +44,10 @@ button { font: inherit; cursor: pointer; }
   justify-content: space-between;
   align-items: center;
   padding: 14px clamp(16px, 5vw, 56px);
-  background: #fff;
+  /* Frosted glass so the gradient shows through while scrolling. */
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -53,9 +66,55 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
 /* Hero + search */
 .hero {
   text-align: center;
-  padding: 64px 0 28px;
-  /* Very light purple wash at the top, fading to white. */
-  background: radial-gradient(720px 300px at 50% -60px, var(--brand-tint), transparent 70%);
+  padding: 72px 0 32px;
+  position: relative;
+  isolation: isolate;
+}
+/* FileSure-style hero backdrop, full-bleed behind the search:
+   1) layered purple gradient glows (violet → lavender → white),
+   2) a fine blueprint grid, and 3) a soft dot pattern,
+   all masked so the pattern fades out before the results.
+   Pure CSS gradients — no image files, nothing to load. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -72px;
+  bottom: -90px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    /* dot pattern */
+    radial-gradient(rgba(109, 40, 217, 0.16) 1.2px, transparent 1.3px),
+    /* blueprint grid */
+    linear-gradient(rgba(109, 40, 217, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(109, 40, 217, 0.055) 1px, transparent 1px),
+    /* gradient glows */
+    radial-gradient(680px 340px at 50% 0%, rgba(139, 92, 246, 0.30), transparent 70%),
+    radial-gradient(520px 300px at 12% 18%, rgba(196, 181, 253, 0.45), transparent 70%),
+    radial-gradient(520px 300px at 88% 12%, rgba(167, 139, 250, 0.38), transparent 70%),
+    linear-gradient(180deg, #ede9fe 0%, #f5f1ff 46%, rgba(255, 255, 255, 0) 100%);
+  background-size:
+    22px 22px,
+    44px 44px,
+    44px 44px,
+    auto, auto, auto, auto;
+  /* Fade the pattern out at the bottom and edges for readability. */
+  -webkit-mask-image:
+    radial-gradient(120% 105% at 50% 0%, #000 55%, transparent 100%);
+  mask-image:
+    radial-gradient(120% 105% at 50% 0%, #000 55%, transparent 100%);
+}
+/* Soft white halo directly behind the headline/search so the pattern
+   never fights the text. */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6% 4% 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.78), transparent);
+  pointer-events: none;
 }
 .eyebrow {
   color: var(--brand);
@@ -70,6 +129,11 @@ h1 {
   margin: 10px 0;
   letter-spacing: -1px;
   font-weight: 800;
+  /* Deep ink melting into brand purple, matching the gradient backdrop. */
+  background: linear-gradient(92deg, var(--ink) 30%, var(--brand-dark) 72%, var(--brand));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .lead {
   color: var(--muted);
